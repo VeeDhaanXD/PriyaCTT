@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Elite Academy | Professional Tutoring & Coaching</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Animation Libraries -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/gh/studio-freight/lenis@1.0.19/bundled/lenis.min.js"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <style>
+        :root {
+            --primary: #2b2d42;
+            --secondary: #8d99ae;
+            --background: #edf2f4;
+            --accent: #ef233c;
+            --hover: #d90429;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--background);
+            color: var(--primary);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        /* Lenis Smooth Scroll Fix */
+        html.lenis {
+            height: auto;
+        }
+        .lenis.lenis-smooth {
+            scroll-behavior: auto !important;
+        }
+        .lenis.lenis-smooth [data-lenis-prevent] {
+            overscroll-behavior: contain;
+        }
+        .lenis.lenis-stopped {
+            overflow: hidden;
+        }
+
+        /* Custom Cursor */
+        #cursor {
+            width: 20px;
+            height: 20px;
+            background: var(--accent);
+            border-radius: 50%;
+            position: fixed;
+            pointer-events: none;
+            z-index: 9999;
+            mix-blend-mode: difference;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .text-primary { color: var(--primary); }
+        .text-secondary { color: var(--secondary); }
+        .bg-primary { background-color: var(--primary); }
+        .bg-accent { background-color: var(--accent); }
+        
+        .btn-primary {
+            background-color: var(--accent);
+            color: white;
+            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .btn-primary:hover {
+            background-color: var(--hover);
+            transform: scale(1.05);
+        }
+
+        .btn-outline {
+            border: 1px solid var(--primary);
+            color: var(--primary);
+            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .btn-outline:hover {
+            background-color: var(--primary);
+            color: white;
+            transform: scale(1.05);
+        }
+
+        .card {
+            background: white;
+            border: 1px solid rgba(141, 153, 174, 0.1);
+            transition: border-color 0.3s ease;
+        }
+        .card:hover {
+            border-color: var(--accent);
+        }
+
+        .nav-link {
+            position: relative;
+            transition: color 0.3s ease;
+        }
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            width: 0;
+            height: 2px;
+            bottom: -4px;
+            left: 0;
+            background-color: var(--accent);
+            transition: width 0.3s ease;
+        }
+        .nav-link:hover::after {
+            width: 100%;
+        }
+
+        /* Reveal Styles */
+        .reveal {
+            opacity: 0;
+            transform: translateY(30px);
+        }
+
+        .faq-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .faq-item.active .faq-content {
+            max-height: 300px;
+            padding-top: 1rem;
+        }
+        .faq-item.active i {
+            transform: rotate(180deg);
+        }
+
+        /* Glassmorphism for Navbar */
+        nav.scrolled {
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(10px);
+            height: 70px;
+        }
+
+        /* Hero Background Enhancements */
+        .hero-bg {
+            background: radial-gradient(circle at 50% 50%, #fdfdfd 0%, #edf2f4 100%);
+            position: relative;
+        }
+        .hero-grid {
+            position: absolute;
+            inset: 0;
+            background-image: 
+                linear-gradient(rgba(43, 45, 66, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(43, 45, 66, 0.03) 1px, transparent 1px);
+            background-size: 60px 60px;
+            mask-image: radial-gradient(circle at center, black, transparent 80%);
+            pointer-events: none;
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <div id="cursor"></div>
+
+    <!-- Navigation -->
+    <nav class="fixed top-0 left-0 right-0 z-50 bg-transparent border-b border-transparent py-4 px-6 md:px-12 flex justify-between items-center h-20 transition-all duration-500">
+        <div class="text-xl font-bold tracking-tight text-primary">ELITE<span class="text-accent">ACADEMY</span></div>
+        <div class="hidden md:flex space-x-8 text-sm font-medium">
+            <a href="#about" class="nav-link">About</a>
+            <a href="#courses" class="nav-link">Courses</a>
+            <a href="#results" class="nav-link">Results</a>
+            <a href="#faculty" class="nav-link">Faculty</a>
+            <a href="#contact" class="nav-link text-accent font-semibold">Contact</a>
+        </div>
+        <button class="md:hidden text-primary" id="mobileMenuBtn">
+            <i data-lucide="menu"></i>
+        </button>
+    </nav>
+
+    <!-- Hero Section -->
+    <header class="hero-bg min-h-screen flex flex-col justify-center items-center text-center px-6 py-20 relative overflow-hidden">
+        <div class="hero-grid"></div>
+        
+        <!-- Subtle Abstract Background Shapes with varying opacity -->
+        <div class="absolute top-[-5%] right-[-5%] w-[500px] h-[500px] bg-red-200 rounded-full blur-[140px] opacity-20 pointer-events-none"></div>
+        <div class="absolute bottom-[-10%] left-[-10%] w-[600px] h-[600px] bg-blue-200 rounded-full blur-[160px] opacity-20 pointer-events-none"></div>
+        <div class="absolute top-[20%] left-[-5%] w-72 h-72 bg-indigo-100 rounded-full blur-[120px] opacity-30 pointer-events-none"></div>
+
+        <div class="max-w-4xl mx-auto z-10">
+            <div class="hero-content overflow-hidden">
+                <h1 class="text-5xl md:text-7xl font-bold leading-tight mb-6 text-primary reveal">
+                    Mastering Mathematics & Science for Competitive Excellence.
+                </h1>
+            </div>
+            <p class="text-lg md:text-xl text-secondary mb-10 max-w-2xl mx-auto font-light reveal">
+                Bridging the gap between potential and performance through rigorous logic, personalized mentorship, and measurable outcomes.
+            </p>
+            <div class="flex flex-col sm:flex-row justify-center gap-4 reveal">
+                <a href="#demo" class="btn-primary px-8 py-4 rounded font-medium text-center shadow-xl shadow-red-500/20">Book Free Demo</a>
+                <a href="#courses" class="btn-outline px-8 py-4 rounded font-medium text-center bg-white/50 backdrop-blur-sm">View Courses</a>
+            </div>
+        </div>
+        <div class="absolute bottom-10 left-1/2 -translate-x-1/2 animate-bounce opacity-40">
+            <i data-lucide="chevron-down" class="text-primary"></i>
+        </div>
+    </header>
+
+    <!-- About Section -->
+    <section id="about" class="py-32 px-6 bg-white overflow-hidden">
+        <div class="max-w-6xl mx-auto grid md:grid-cols-2 gap-20 items-center">
+            <div class="reveal-left">
+                <span class="text-accent font-semibold tracking-widest text-xs uppercase mb-4 block">Our Philosophy</span>
+                <h2 class="text-4xl font-bold mb-8 text-primary">Academic rigor paired with mindful mentorship.</h2>
+                <p class="text-secondary mb-8 italic text-lg">"We don't just teach subjects; we cultivate the intellectual curiosity required to master them."</p>
+                <p class="text-primary opacity-80 mb-8 leading-relaxed text-lg">
+                    Founded in 2012, Elite Academy was established to provide a structured, high-pressure yet supportive environment for students aiming for top-tier universities. Our experience spanning over a decade has refined a teaching style that prioritizes conceptual depth over rote memorization.
+                </p>
+            </div>
+            <div class="grid grid-cols-2 gap-6 reveal-right">
+                <div class="p-8 border border-gray-100 bg-gray-50 rounded stats-card">
+                    <div class="text-4xl font-bold text-primary mb-2 count" data-target="12">0</div>
+                    <div class="text-xs text-secondary uppercase tracking-wider font-semibold">Years Experience</div>
+                </div>
+                <div class="p-8 border border-gray-100 bg-gray-50 rounded stats-card">
+                    <div class="text-4xl font-bold text-primary mb-2 count" data-target="4500">0</div>
+                    <div class="text-xs text-secondary uppercase tracking-wider font-semibold">Students Mentored</div>
+                </div>
+                <div class="p-8 border border-gray-100 bg-gray-50 rounded stats-card">
+                    <div class="text-4xl font-bold text-primary mb-2 count" data-target="94">0</div>
+                    <div class="text-xs text-secondary uppercase tracking-wider font-semibold">Success Rate %</div>
+                </div>
+                <div class="p-8 border border-gray-100 bg-gray-50 rounded stats-card">
+                    <div class="text-4xl font-bold text-primary mb-2">15:1</div>
+                    <div class="text-xs text-secondary uppercase tracking-wider font-semibold">Batch Ratio</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Courses Section -->
+    <section id="courses" class="py-32 px-6">
+        <div class="max-w-6xl mx-auto">
+            <div class="text-center mb-20 reveal">
+                <h2 class="text-4xl font-bold text-primary">Specialized Programs</h2>
+                <div class="h-1 w-20 bg-accent mx-auto mt-4"></div>
+            </div>
+            <div class="grid md:grid-cols-3 gap-8">
+                <!-- Course 1 -->
+                <div class="card p-10 rounded-xl reveal-up border-none shadow-sm">
+                    <div class="w-12 h-12 bg-red-50 text-accent rounded-lg flex items-center justify-center mb-8">
+                        <i data-lucide="microscope"></i>
+                    </div>
+                    <h3 class="text-2xl font-bold mb-4">Foundation Bridge</h3>
+                    <p class="text-secondary mb-8">Grades 8-10. Focusing on logic and building core conceptual foundations for future competition.</p>
+                    <div class="flex items-center text-xs text-primary font-bold mb-8">
+                        <i data-lucide="calendar" class="w-4 h-4 mr-2"></i> 12 Months
+                    </div>
+                    <a href="#demo" class="group flex items-center text-accent font-semibold">
+                        Enroll Now 
+                        <i data-lucide="arrow-right" class="w-4 h-4 ml-2 transition-transform group-hover:translate-x-2"></i>
+                    </a>
+                </div>
+                <!-- Course 2 -->
+                <div class="card p-10 rounded-xl reveal-up border-none shadow-xl shadow-red-500/5 bg-white scale-105 z-10">
+                    <div class="w-12 h-12 bg-red-50 text-accent rounded-lg flex items-center justify-center mb-8">
+                        <i data-lucide="zap"></i>
+                    </div>
+                    <h3 class="text-2xl font-bold mb-4 text-primary">Advanced JEE/NEET</h3>
+                    <p class="text-secondary mb-8">Grade 11-12. Intensive coaching for national-level entrance examinations with rigorous testing.</p>
+                    <div class="flex items-center text-xs text-primary font-bold mb-8">
+                        <i data-lucide="calendar" class="w-4 h-4 mr-2"></i> 24 Months
+                    </div>
+                    <a href="#demo" class="group flex items-center text-accent font-semibold">
+                        Enroll Now 
+                        <i data-lucide="arrow-right" class="w-4 h-4 ml-2 transition-transform group-hover:translate-x-2"></i>
+                    </a>
+                </div>
+                <!-- Course 3 -->
+                <div class="card p-10 rounded-xl reveal-up border-none shadow-sm">
+                    <div class="w-12 h-12 bg-red-50 text-accent rounded-lg flex items-center justify-center mb-8">
+                        <i data-lucide="graduation-cap"></i>
+                    </div>
+                    <h3 class="text-2xl font-bold mb-4">Board Excellence</h3>
+                    <p class="text-secondary mb-8">Comprehensive preparation for secondary school board exams with emphasis on writing skills.</p>
+                    <div class="flex items-center text-xs text-primary font-bold mb-8">
+                        <i data-lucide="calendar" class="w-4 h-4 mr-2"></i> 6 Months
+                    </div>
+                    <a href="#demo" class="group flex items-center text-accent font-semibold">
+                        Enroll Now 
+                        <i data-lucide="arrow-right" class="w-4 h-4 ml-2 transition-transform group-hover:translate-x-2"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Why Choose Us -->
+    <section class="py-32 px-6 bg-primary text-white relative overflow-hidden">
+        <!-- Parallax background element -->
+        <div class="absolute inset-0 opacity-5 pointer-events-none" id="parallax-bg">
+            <svg class="w-full h-full" viewBox="0 0 100 100" preserveAspectRatio="none">
+                <path d="M0 100 C 20 0 50 0 100 100" fill="white" />
+            </svg>
+        </div>
+        
+        <div class="max-w-6xl mx-auto relative z-10">
+            <div class="grid md:grid-cols-3 gap-16">
+                <div class="reveal-up stagger-item">
+                    <i data-lucide="user-check" class="w-10 h-10 text-accent mb-6"></i>
+                    <h4 class="text-xl font-bold mb-4">Expert Faculty</h4>
+                    <p class="text-sm text-secondary leading-relaxed">All mentors have 10+ years of teaching experience in their respective domains.</p>
+                </div>
+                <div class="reveal-up stagger-item">
+                    <i data-lucide="book-open" class="w-10 h-10 text-accent mb-6"></i>
+                    <h4 class="text-xl font-bold mb-4">Proprietary Material</h4>
+                    <p class="text-sm text-secondary leading-relaxed">Custom-researched study modules that simplify complex problem-solving.</p>
+                </div>
+                <div class="reveal-up stagger-item">
+                    <i data-lucide="line-chart" class="w-10 h-10 text-accent mb-6"></i>
+                    <h4 class="text-xl font-bold mb-4">Progress Tracking</h4>
+                    <p class="text-sm text-secondary leading-relaxed">Bi-weekly assessments with detailed analytical reports for parents.</p>
+                </div>
+                <div class="reveal-up stagger-item">
+                    <i data-lucide="users" class="w-10 h-10 text-accent mb-6"></i>
+                    <h4 class="text-xl font-bold mb-4">Small Batches</h4>
+                    <p class="text-sm text-secondary leading-relaxed">Limited seats per batch to ensure individual attention and doubt resolution.</p>
+                </div>
+                <div class="reveal-up stagger-item">
+                    <i data-lucide="clock" class="w-10 h-10 text-accent mb-6"></i>
+                    <h4 class="text-xl font-bold mb-4">24/7 Doubt Support</h4>
+                    <p class="text-sm text-secondary leading-relaxed">A dedicated digital portal for students to ask questions anytime.</p>
+                </div>
+                <div class="reveal-up stagger-item">
+                    <i data-lucide="award" class="w-10 h-10 text-accent mb-6"></i>
+                    <h4 class="text-xl font-bold mb-4">Modern Pedagogy</h4>
+                    <p class="text-sm text-secondary leading-relaxed">Using visual aids and logic-maps to make learning intuitive.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Teaching Methodology -->
+    <section class="py-32 px-6">
+        <div class="max-w-5xl mx-auto">
+            <div class="text-center mb-24 reveal">
+                <h2 class="text-4xl font-bold text-primary">The Elite Methodology</h2>
+                <p class="text-secondary mt-4">A systemic approach to cognitive mastery.</p>
+            </div>
+            <div class="space-y-24 relative">
+                <!-- Vertical connecting line -->
+                <div class="absolute left-6 md:left-1/2 top-0 bottom-0 w-px bg-gray-100 -translate-x-1/2 z-0 hidden md:block"></div>
+
+                <div class="flex flex-col md:flex-row gap-8 items-center relative z-10 method-step reveal-up">
+                    <div class="w-14 h-14 rounded-full bg-white border-2 border-accent flex items-center justify-center flex-shrink-0 font-bold text-accent shadow-xl shadow-red-500/10">01</div>
+                    <div class="md:text-right md:w-1/2">
+                        <h5 class="font-bold text-2xl mb-3">Concept Mapping</h5>
+                        <p class="text-secondary text-lg">Every topic starts with 'The Why'. We break down complex theories into simple first-principles.</p>
+                    </div>
+                    <div class="hidden md:block w-1/2"></div>
+                </div>
+
+                <div class="flex flex-col md:flex-row-reverse gap-8 items-center relative z-10 method-step reveal-up">
+                    <div class="w-14 h-14 rounded-full bg-white border-2 border-accent flex items-center justify-center flex-shrink-0 font-bold text-accent shadow-xl shadow-red-500/10">02</div>
+                    <div class="md:text-left md:w-1/2">
+                        <h5 class="font-bold text-2xl mb-3">Guided Application</h5>
+                        <p class="text-secondary text-lg">Solving graduated difficulty levels under mentorship to build problem-solving confidence.</p>
+                    </div>
+                    <div class="hidden md:block w-1/2"></div>
+                </div>
+
+                <div class="flex flex-col md:flex-row gap-8 items-center relative z-10 method-step reveal-up">
+                    <div class="w-14 h-14 rounded-full bg-white border-2 border-accent flex items-center justify-center flex-shrink-0 font-bold text-accent shadow-xl shadow-red-500/10">03</div>
+                    <div class="md:text-right md:w-1/2">
+                        <h5 class="font-bold text-2xl mb-3">Rigorous Simulation</h5>
+                        <p class="text-secondary text-lg">Timed tests that mimic the actual exam environment to master time-management.</p>
+                    </div>
+                    <div class="hidden md:block w-1/2"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Results -->
+    <section id="results" class="py-32 px-6 bg-white border-y border-gray-100">
+        <div class="max-w-6xl mx-auto text-center">
+            <h2 class="text-4xl font-bold text-primary mb-20 reveal">Performance Metrics</h2>
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-12">
+                <div class="reveal-up">
+                    <div class="text-5xl font-bold text-accent mb-3">Top 100</div>
+                    <div class="text-xs uppercase tracking-[0.2em] text-secondary font-bold">AIR in JEE Advanced</div>
+                </div>
+                <div class="reveal-up">
+                    <div class="text-5xl font-bold text-accent mb-3">98.4%</div>
+                    <div class="text-xs uppercase tracking-[0.2em] text-secondary font-bold">Average Result</div>
+                </div>
+                <div class="reveal-up">
+                    <div class="text-5xl font-bold text-accent mb-3">120+</div>
+                    <div class="text-xs uppercase tracking-[0.2em] text-secondary font-bold">Medicals Selections</div>
+                </div>
+                <div class="reveal-up">
+                    <div class="text-5xl font-bold text-accent mb-3">15%</div>
+                    <div class="text-xs uppercase tracking-[0.2em] text-secondary font-bold">Mean Uplift</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Faculty -->
+    <section id="faculty" class="py-32 px-6">
+        <div class="max-w-6xl mx-auto">
+            <div class="text-center mb-20 reveal">
+                <h2 class="text-4xl font-bold text-primary">Architects of Success</h2>
+                <p class="text-secondary mt-4">Mentors with a proven pedigree of excellence.</p>
+            </div>
+            <div class="grid md:grid-cols-3 gap-12">
+                <div class="text-center reveal-up faculty-card group">
+                    <div class="w-48 h-48 bg-gray-100 rounded-full mx-auto mb-8 overflow-hidden flex items-center justify-center grayscale group-hover:grayscale-0 transition-all duration-700 transform group-hover:scale-105 border-4 border-transparent group-hover:border-red-50 shadow-inner">
+                        <i data-lucide="user" class="w-16 h-16 text-gray-300"></i>
+                    </div>
+                    <h5 class="text-xl font-bold text-primary">Dr. Robert Chen</h5>
+                    <p class="text-sm text-accent font-bold uppercase tracking-widest mb-4">Ph.D. Physics</p>
+                    <p class="text-secondary text-sm px-4">Expert in quantum mechanics and competitive logic for top-tier exams.</p>
+                </div>
+                <div class="text-center reveal-up faculty-card group">
+                    <div class="w-48 h-48 bg-gray-100 rounded-full mx-auto mb-8 overflow-hidden flex items-center justify-center grayscale group-hover:grayscale-0 transition-all duration-700 transform group-hover:scale-105 border-4 border-transparent group-hover:border-red-50 shadow-inner">
+                        <i data-lucide="user" class="w-16 h-16 text-gray-300"></i>
+                    </div>
+                    <h5 class="text-xl font-bold text-primary">Prof. Sarah Jenkins</h5>
+                    <p class="text-sm text-accent font-bold uppercase tracking-widest mb-4">M.Sc. Mathematics</p>
+                    <p class="text-secondary text-sm px-4">Specialist in pure mathematics and advanced calculus pedagogy.</p>
+                </div>
+                <div class="text-center reveal-up faculty-card group">
+                    <div class="w-48 h-48 bg-gray-100 rounded-full mx-auto mb-8 overflow-hidden flex items-center justify-center grayscale group-hover:grayscale-0 transition-all duration-700 transform group-hover:scale-105 border-4 border-transparent group-hover:border-red-50 shadow-inner">
+                        <i data-lucide="user" class="w-16 h-16 text-gray-300"></i>
+                    </div>
+                    <h5 class="text-xl font-bold text-primary">Marcus Sterling</h5>
+                    <p class="text-sm text-accent font-bold uppercase tracking-widest mb-4">Chemistry Maven</p>
+                    <p class="text-secondary text-sm px-4">Renowned author and mentor for organic chemistry enthusiasts.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Testimonials -->
+    <section class="py-32 px-6 bg-primary overflow-hidden">
+        <div class="max-w-6xl mx-auto">
+            <div class="testimonial-slider flex gap-8 items-center">
+                <div class="card p-12 flex-1 rounded-2xl reveal-left bg-white text-primary relative">
+                    <i data-lucide="quote" class="absolute top-8 right-8 w-12 h-12 opacity-10 text-accent"></i>
+                    <p class="text-xl italic leading-relaxed mb-8">"The shift from knowing a formula to understanding its derivation changed everything for me. Elite Academy gave me the mental resilience to face national benchmarks."</p>
+                    <div class="flex items-center gap-4">
+                        <div class="w-12 h-12 bg-gray-100 rounded-full flex items-center justify-center font-bold text-accent">AK</div>
+                        <div>
+                            <div class="font-bold">Arnav K.</div>
+                            <div class="text-xs text-secondary font-bold uppercase tracking-wider">AIR 84, JEE Advanced</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="card p-12 flex-1 rounded-2xl reveal-right bg-white text-primary relative">
+                    <i data-lucide="quote" class="absolute top-8 right-8 w-12 h-12 opacity-10 text-accent"></i>
+                    <p class="text-xl italic leading-relaxed mb-8">"The small batch sizes meant my doubts were never ignored. The teachers here genuinely care about your individual growth trajectory and conceptual clarity."</p>
+                    <div class="flex items-center gap-4">
+                        <div class="w-12 h-12 bg-gray-100 rounded-full flex items-center justify-center font-bold text-accent">PS</div>
+                        <div>
+                            <div class="font-bold">Priyanshi S.</div>
+                            <div class="text-xs text-secondary font-bold uppercase tracking-wider">98.6%, CBSE Board</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Pricing Section -->
+    <section class="py-32 px-6">
+        <div class="max-w-4xl mx-auto grid md:grid-cols-2 gap-12">
+            <div class="card p-10 rounded-2xl border-none shadow-sm reveal-up">
+                <h3 class="text-xl font-bold mb-1">Standard Plan</h3>
+                <div class="text-4xl font-bold mb-6">$299<span class="text-base font-normal text-secondary">/mo</span></div>
+                <ul class="text-sm text-secondary space-y-4 mb-10">
+                    <li class="flex items-center"><i data-lucide="check" class="w-4 h-4 text-accent mr-3"></i> All Lectures</li>
+                    <li class="flex items-center"><i data-lucide="check" class="w-4 h-4 text-accent mr-3"></i> Full Study Material</li>
+                    <li class="flex items-center"><i data-lucide="check" class="w-4 h-4 text-accent mr-3"></i> Monthly Mock Tests</li>
+                </ul>
+                <button class="btn-outline w-full py-4 rounded-xl font-bold">Select Plan</button>
+            </div>
+            <div class="card p-10 rounded-2xl border-none bg-primary text-white relative shadow-2xl shadow-red-500/10 reveal-up" style="transform: translateY(-20px);">
+                <div class="absolute -top-4 left-1/2 -translate-x-1/2 bg-accent text-white text-[10px] px-4 py-1.5 font-bold uppercase rounded-full tracking-widest shadow-lg">Recommended</div>
+                <h3 class="text-xl font-bold mb-1">Premium Plan</h3>
+                <div class="text-4xl font-bold mb-6">$499<span class="text-base font-normal opacity-60">/mo</span></div>
+                <ul class="text-sm text-secondary space-y-4 mb-10">
+                    <li class="flex items-center"><i data-lucide="check" class="w-4 h-4 text-accent mr-3"></i> Standard Features +</li>
+                    <li class="flex items-center"><i data-lucide="check" class="w-4 h-4 text-accent mr-3"></i> 1-on-1 Mentorship</li>
+                    <li class="flex items-center"><i data-lucide="check" class="w-4 h-4 text-accent mr-3"></i> Personal Performance Lab</li>
+                </ul>
+                <button class="btn-primary w-full py-4 rounded-xl font-bold">Select Plan</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Lead Capture Form -->
+    <section id="demo" class="py-32 px-6 bg-white">
+        <div class="max-w-5xl mx-auto grid md:grid-cols-2 gap-16 items-center">
+            <div class="reveal-left">
+                <h2 class="text-4xl font-bold text-primary mb-6">Experience the Difference.</h2>
+                <p class="text-secondary mb-8 text-lg">Schedule a free 1-hour conceptual session with our core faculty. No obligations, just pure learning.</p>
+                <div class="space-y-4">
+                    <div class="flex items-center gap-3 text-primary font-medium">
+                        <i data-lucide="check-circle" class="text-accent w-5 h-5"></i> Personal Doubt Session
+                    </div>
+                    <div class="flex items-center gap-3 text-primary font-medium">
+                        <i data-lucide="check-circle" class="text-accent w-5 h-5"></i> Concept Readiness Report
+                    </div>
+                </div>
+            </div>
+            <div class="bg-gray-50 p-10 rounded-2xl reveal-right shadow-sm border border-gray-100">
+                <form id="leadForm" class="space-y-6">
+                    <div class="grid md:grid-cols-2 gap-6">
+                        <input type="text" placeholder="Name" required class="w-full p-4 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-accent/20 transition-all bg-white">
+                        <input type="tel" placeholder="Mobile" required class="w-full p-4 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-accent/20 transition-all bg-white">
+                    </div>
+                    <select class="w-full p-4 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-accent/20 transition-all bg-white appearance-none">
+                        <option value="">Course Interest</option>
+                        <option value="foundation">Foundation Bridge</option>
+                        <option value="jee">Advanced JEE/NEET</option>
+                        <option value="boards">Board Excellence</option>
+                    </select>
+                    <textarea placeholder="Specific Requirements?" rows="3" class="w-full p-4 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-accent/20 transition-all bg-white"></textarea>
+                    <button type="submit" class="btn-primary w-full py-5 rounded-xl font-bold shadow-lg shadow-red-500/20">Claim Free Session</button>
+                </form>
+                <div id="formSuccess" class="hidden mt-6 p-4 bg-green-50 text-green-700 text-sm text-center rounded-xl border border-green-100">
+                    <i data-lucide="check" class="inline-block w-4 h-4 mr-2"></i> Session Booked! We'll call you shortly.
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FAQs -->
+    <section class="py-32 px-6 bg-gray-50 border-t border-gray-100">
+        <div class="max-w-3xl mx-auto">
+            <h2 class="text-4xl font-bold text-primary mb-16 text-center reveal">Frequently Asked</h2>
+            <div class="space-y-4">
+                <div class="faq-item p-8 bg-white border border-gray-100 rounded-2xl cursor-pointer reveal-up" onclick="toggleFaq(this)">
+                    <div class="flex justify-between items-center font-bold text-primary text-lg">
+                        <span>How do I qualify for the scholarship?</span>
+                        <i data-lucide="chevron-down" class="w-5 h-5 transition-transform duration-300"></i>
+                    </div>
+                    <div class="faq-content text-secondary leading-relaxed">
+                        Qualifying involves taking our Admission-cum-Scholarship Test (AST). High-performers are eligible for up to 50% tuition waivers based on their analytical ability.
+                    </div>
+                </div>
+                <div class="faq-item p-8 bg-white border border-gray-100 rounded-2xl cursor-pointer reveal-up" onclick="toggleFaq(this)">
+                    <div class="flex justify-between items-center font-bold text-primary text-lg">
+                        <span>Do you provide online access for missed classes?</span>
+                        <i data-lucide="chevron-down" class="w-5 h-5 transition-transform duration-300"></i>
+                    </div>
+                    <div class="faq-content text-secondary leading-relaxed">
+                        Yes, every physical session is recorded and uploaded to our portal within 4 hours. Students have unlimited access to these archives during their course.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-gray-100 py-20 px-6">
+        <div class="max-w-6xl mx-auto flex flex-col md:flex-row justify-between items-start gap-12">
+            <div>
+                <div class="text-2xl font-bold text-primary mb-4">ELITE<span class="text-accent">ACADEMY</span></div>
+                <p class="text-secondary text-sm max-w-xs leading-relaxed">Pioneering academic excellence through rigorous pedagogy and personalized mentorship since 2012.</p>
+            </div>
+            <div class="grid grid-cols-2 gap-16">
+                <div>
+                    <h6 class="font-bold text-primary mb-6 text-sm uppercase tracking-widest">Connect</h6>
+                    <div class="flex gap-6">
+                        <a href="#" class="text-secondary hover:text-accent transition-colors"><i data-lucide="linkedin"></i></a>
+                        <a href="#" class="text-secondary hover:text-accent transition-colors"><i data-lucide="twitter"></i></a>
+                        <a href="#" class="text-secondary hover:text-accent transition-colors"><i data-lucide="instagram"></i></a>
+                    </div>
+                </div>
+                <div>
+                    <h6 class="font-bold text-primary mb-6 text-sm uppercase tracking-widest">Location</h6>
+                    <p class="text-secondary text-sm">102 Academic Square, North Blvd,<br>Education District, ED 50032</p>
+                </div>
+            </div>
+        </div>
+        <div class="max-w-6xl mx-auto border-t border-gray-50 mt-20 pt-10 flex flex-col md:flex-row justify-between text-[11px] text-secondary uppercase tracking-[0.2em]">
+            <div>&copy; 2026 Elite Academy. All Rights Reserved.</div>
+            <div class="flex gap-8 mt-4 md:mt-0">
+                <a href="#" class="hover:text-accent">Privacy</a>
+                <a href="#" class="hover:text-accent">Terms</a>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Initialize Lucide Icons
+        lucide.createIcons();
+
+        // 1. Initialize Lenis Smooth Scroll
+        const lenis = new Lenis({
+            duration: 1.2,
+            easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+            smoothWheel: true,
+            wheelMultiplier: 1,
+            orientation: 'vertical',
+            gestureOrientation: 'vertical',
+            smoothTouch: false,
+            touchMultiplier: 2,
+        });
+
+        function raf(time) {
+            lenis.raf(time);
+            requestAnimationFrame(raf);
+        }
+        requestAnimationFrame(raf);
+
+        // 2. Custom Cursor Logic
+        const cursor = document.getElementById('cursor');
+        document.addEventListener('mousemove', (e) => {
+            gsap.to(cursor, {
+                x: e.clientX - 10,
+                y: e.clientY - 10,
+                duration: 0.1,
+                opacity: 1
+            });
+        });
+
+        document.querySelectorAll('a, button, .faq-item').forEach(el => {
+            el.addEventListener('mouseenter', () => {
+                gsap.to(cursor, { scale: 3, opacity: 0.2, duration: 0.3 });
+            });
+            el.addEventListener('mouseleave', () => {
+                gsap.to(cursor, { scale: 1, opacity: 1, duration: 0.3 });
+            });
+        });
+
+        // 3. GSAP Animations & ScrollTrigger
+        gsap.registerPlugin(ScrollTrigger);
+
+        // Navbar Scroll Effect
+        ScrollTrigger.create({
+            start: 'top -50',
+            onEnter: () => document.querySelector('nav').classList.add('scrolled'),
+            onLeaveBack: () => document.querySelector('nav').classList.remove('scrolled'),
+        });
+
+        // Hero Staggered Reveal
+        const heroTl = gsap.timeline({ defaults: { ease: 'power4.out', duration: 1.5 } });
+        heroTl.to('.hero-content h1', { y: 0, opacity: 1, delay: 0.5 })
+              .to('.hero-content + p', { y: 0, opacity: 1 }, "-=1.2")
+              .to('.hero-content + p + div', { y: 0, opacity: 1 }, "-=1.2");
+
+        // Reveal on Scroll
+        const revealElements = document.querySelectorAll('.reveal');
+        revealElements.forEach(el => {
+            gsap.to(el, {
+                scrollTrigger: {
+                    trigger: el,
+                    start: 'top 85%',
+                    toggleActions: 'play none none none'
+                },
+                opacity: 1,
+                y: 0,
+                duration: 1.2,
+                ease: 'power3.out'
+            });
+        });
+
+        // Lateral Reveals
+        gsap.utils.toArray('.reveal-left').forEach(el => {
+            gsap.from(el, {
+                scrollTrigger: { trigger: el, start: 'top 85%' },
+                x: -60,
+                opacity: 0,
+                duration: 1.2,
+                ease: 'power3.out'
+            });
+        });
+
+        gsap.utils.toArray('.reveal-right').forEach(el => {
+            gsap.from(el, {
+                scrollTrigger: { trigger: el, start: 'top 85%' },
+                x: 60,
+                opacity: 0,
+                duration: 1.2,
+                ease: 'power3.out'
+            });
+        });
+
+        // Stats Counter Animation
+        document.querySelectorAll('.count').forEach(count => {
+            ScrollTrigger.create({
+                trigger: count,
+                onEnter: () => {
+                    const target = parseInt(count.dataset.target);
+                    gsap.to(count, {
+                        innerText: target,
+                        duration: 2,
+                        snap: { innerText: 1 },
+                        ease: 'power1.inOut'
+                    });
+                }
+            });
+        });
+
+        // Staggered Cards Reveal
+        gsap.from('.reveal-up', {
+            scrollTrigger: {
+                trigger: '#courses',
+                start: 'top 80%'
+            },
+            y: 60,
+            opacity: 0,
+            duration: 1,
+            stagger: 0.2,
+            ease: 'power2.out'
+        });
+
+        // Parallax Effect for background
+        gsap.to('.hero-grid', {
+            scrollTrigger: {
+                trigger: 'header',
+                start: 'top top',
+                end: 'bottom top',
+                scrub: true
+            },
+            y: 100
+        });
+
+        // FAQ Toggle Logic
+        function toggleFaq(element) {
+            const allItems = document.querySelectorAll('.faq-item');
+            allItems.forEach(item => {
+                if (item !== element) item.classList.remove('active');
+            });
+            element.classList.toggle('active');
+        }
+
+        // Form Submission Logic
+        document.getElementById('leadForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            this.classList.add('hidden');
+            document.getElementById('formSuccess').classList.remove('hidden');
+            lucide.createIcons();
+        });
+
+        // Mobile Menu Toggle
+        document.getElementById('mobileMenuBtn').addEventListener('click', function() {
+            const menu = document.querySelector('nav div.hidden');
+            menu.classList.toggle('hidden');
+        }); 
+    </script>
+</body>
+</html>
